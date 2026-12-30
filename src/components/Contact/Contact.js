@@ -9,7 +9,7 @@ export default function Contact() {
     const formData = new FormData(e.target);
 
     try {
-      await fetch('https://formsubmit.co/kyilmaz22@ku.edu.tr', {
+      await fetch('https://formsubmit.co/yilmazkeremburak@gmail.com', {
         method: 'POST',
         body: formData,
       });
@@ -43,7 +43,7 @@ export default function Contact() {
             </div>
             <div className="contact-details">
               <h3>Email</h3>
-              <a href="mailto:kyilmaz22@ku.edu.tr">kyilmaz22@ku.edu.tr</a>
+              <a href="mailto:yilmazkeremburak@gmail.com">yilmazkeremburak@gmail.com</a>
             </div>
           </div>
 

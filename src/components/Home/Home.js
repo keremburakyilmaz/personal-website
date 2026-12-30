@@ -33,7 +33,7 @@ const statusCards = [
   },
   {
     label: 'Education',
-    value: 'Koç University - CS & Business, with KTH exchange',
+    value: 'Koç University - Computer Engineering, with KTH exchange',
   },
 ];
 
@@ -146,7 +146,7 @@ export default function Home() {
                 <Linkedin size={15} strokeWidth={1.5} />
                 LinkedIn
               </a>
-              <a href="mailto:kyilmaz22@ku.edu.tr">
+              <a href="mailto:yilmazkeremburak@gmail.com">
                 <Mail size={15} strokeWidth={1.5} />
                 Email
               </a>

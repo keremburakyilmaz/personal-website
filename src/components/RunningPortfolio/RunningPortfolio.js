@@ -831,7 +831,7 @@ function ContactConsole() {
     const form = event.currentTarget;
 
     try {
-      await fetch('https://formsubmit.co/kyilmaz22@ku.edu.tr', {
+      await fetch('https://formsubmit.co/yilmazkeremburak@gmail.com', {
         method: 'POST',
         body: new FormData(form),
       });
@@ -851,7 +851,7 @@ function ContactConsole() {
           technically ambitious collaborations.
         </p>
         <div className="hm-contact__links">
-          <a href="mailto:kyilmaz22@ku.edu.tr"><Mail size={16} aria-hidden="true" />kyilmaz22@ku.edu.tr</a>
+          <a href="mailto:yilmazkeremburak@gmail.com"><Mail size={16} aria-hidden="true" />yilmazkeremburak@gmail.com</a>
           <a href="tel:+905313792891"><Phone size={16} aria-hidden="true" />+90 (531) 379 28 91</a>
           <span><MapPin size={16} aria-hidden="true" />Istanbul, Turkey</span>
           <a href="https://github.com/keremburakyilmaz" target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" />GitHub</a>

@@ -215,13 +215,7 @@ export const education = [
     institution: "Koç University",
     degree: "BEng in Computer Engineering",
     period: "Sept 2022 - June 2026",
-    description: "GPA: 3.83 • Vehbi Koç Honor List"
-  },
-  {
-    institution: "Koç University",
-    degree: "BBA in Business Administration",
-    period: "Jan 2024 - June 2027",
-    description: "GPA: 3.83 • Vehbi Koç Honor List"
+    description: "GPA: 3.8 • Vehbi Koç Honor List"
   },
   {
     institution: "Kungliga Tekniska Högskolan",
