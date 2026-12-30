@@ -822,6 +822,12 @@ function RoleList() {
   );
 }
 
+/*
+  The contact form is delivered by Web3Forms. This key says which inbox it goes to. It is not a
+  secret: Web3Forms means it to sit in the page.
+*/
+const CONTACT_FORM_KEY = '1204b877-135d-4f95-b9a3-1a9cee93a942';
+
 function ContactConsole() {
   const [formStatus, setFormStatus] = useState('idle');
 
@@ -830,11 +836,14 @@ function ContactConsole() {
     setFormStatus('sending');
     const form = event.currentTarget;
 
+    const message = new FormData(form);
+    message.append('access_key', CONTACT_FORM_KEY);
+
     try {
-      await fetch('https://formsubmit.co/yilmazkeremburak@gmail.com', {
-        method: 'POST',
-        body: new FormData(form),
-      });
+      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: message });
+      const result = await response.json();
+      /* A reply that is not a success means nothing was delivered, so say so. */
+      if (!result.success) throw new Error(result.message);
       form.reset();
       setFormStatus('sent');
     } catch (error) {
@@ -860,9 +869,10 @@ function ContactConsole() {
       </div>
 
       <form className="hm-form" onSubmit={submitMessage}>
-        <input type="hidden" name="_captcha" value="false" />
-        <input type="hidden" name="_template" value="table" />
-        <input type="hidden" name="_subject" value="New Portfolio Message" />
+        <input type="hidden" name="subject" value="New Portfolio Message" />
+        <input type="hidden" name="from_name" value="Portfolio contact form" />
+        {/* A trap for spam bots: people never see or tick it. */}
+        <input type="checkbox" name="botcheck" hidden tabIndex={-1} autoComplete="off" />
 
         <label>
           <span>Name</span>
