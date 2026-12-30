@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Hanken+Grotesk:ital,wght@0,200..800;1,300..600&display=swap');
-
 /*
   Neutral paper and ink; phthalo green is the accent, with five pastels.
   Hanken Grotesk carries the page: light for titles with one semibold phrase,
@@ -349,8 +347,16 @@ body:has(.valentine-main) { background: #fff8f0; }
     stroke 0.4s ease !important;
 }
 
+/* A page fades in as it arrives. `backwards` so nothing lingers on the element afterwards. */
+.page-fade { animation: page-fade 0.2s ease-out backwards; }
+
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .page-fade { animation: none; }
   .theme-switching *,
   .theme-switching *::before,
   .theme-switching *::after { transition: none !important; }

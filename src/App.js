@@ -1,6 +1,5 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, memo, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import './styles/global.css';
 import Navigation from './components/Navigation/Navigation';
 import NotFound from './components/NotFound/NotFound';
@@ -35,22 +34,15 @@ const SPECIAL_ROUTES = {
 
 const HOME_SECTION_IDS = ['top', 'projects', 'live', 'experience', 'contact'];
 
-function OnePageHome() {
+/* Memoised: the nav's scroll state changes above it, and the whole home page should not re-render for that. */
+const OnePageHome = memo(function OnePageHome() {
   return <RunningPortfolio />;
-}
+});
 
+/* A short fade as a page arrives, in plain CSS (see `.page-fade`). */
 function PageTransition({ children }) {
   const location = useLocation();
-  return (
-    <motion.div
-      key={location.pathname}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="page-fade" key={location.pathname}>{children}</div>;
 }
 
 export default function App() {
@@ -79,7 +71,10 @@ export default function App() {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let frame = null;
+
+    const measure = () => {
+      frame = null;
       setIsScrolled(window.scrollY > 50);
 
       if (location.pathname !== '/') {
@@ -102,9 +97,19 @@ export default function App() {
       ));
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    /* At most one look per frame, however many scroll events arrive. */
+    const handleScroll = () => {
+      if (frame !== null) return;
+      if (typeof window.requestAnimationFrame !== 'function') measure();
+      else frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
   }, [location.pathname]);
 
   const mainClassName = SPECIAL_ROUTES[location.pathname] || '';

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import useTheme from '../../theme/useTheme';
+import { glideToElement } from '../../utils/glideTo';
 import './Navigation.css';
 
 const primaryLinks = [
@@ -55,6 +55,20 @@ function useLiveStatus() {
   return { istanbulTime, online };
 }
 
+/* The clock ticks every second. It lives here so that only this pill re-renders, not the whole bar. */
+function NavTelemetry() {
+  const { istanbulTime, online } = useLiveStatus();
+  return (
+    <div className="nav-telemetry" aria-label={`Istanbul time ${istanbulTime}. You are ${online ? 'online' : 'offline'}.`}>
+      <span>Istanbul</span>
+      <time className="nav-telemetry__clock">{istanbulTime}</time>
+      <span className={`nav-live-state ${online ? '' : 'nav-live-state--offline'}`}>
+        <i aria-hidden="true" />{online ? 'Online' : 'Offline'}
+      </span>
+    </div>
+  );
+}
+
 function NavLinkItem({ to, label, index, isActive, onClick }) {
   return (
     <Link
@@ -71,8 +85,9 @@ function NavLinkItem({ to, label, index, isActive, onClick }) {
 export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScrolled }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { istanbulTime, online } = useLiveStatus();
   const { theme, toggleTheme } = useTheme();
+  /* The menu stays mounted for a moment after it closes, long enough to fade out. */
+  const [menuSeen, setMenuSeen] = useState(menuOpen);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   const scrollToSection = (section) => {
@@ -87,7 +102,7 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
     const target = document.getElementById(section);
     if (target) {
       window.history.replaceState(null, '', targetHash);
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      glideToElement(target);
     }
     setMenuOpen(false);
   };
@@ -111,6 +126,16 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname, location.hash, setMenuOpen]);
+
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuSeen(true);
+      return undefined;
+    }
+    if (!menuSeen) return undefined;
+    const timer = window.setTimeout(() => setMenuSeen(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [menuOpen, menuSeen]);
 
   const renderLink = (link) => (
     <NavLinkItem
@@ -144,13 +169,7 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
             <span className="nav-brand__mark">KBY</span>
           </Link>
 
-          <div className="nav-telemetry" aria-label={`Istanbul time ${istanbulTime}. You are ${online ? 'online' : 'offline'}.`}>
-            <span>Istanbul</span>
-            <time className="nav-telemetry__clock">{istanbulTime}</time>
-            <span className={`nav-live-state ${online ? '' : 'nav-live-state--offline'}`}>
-              <i aria-hidden="true" />{online ? 'Online' : 'Offline'}
-            </span>
-          </div>
+          <NavTelemetry />
 
           <nav className="desktop-nav" aria-label="Primary navigation">
             {primaryLinks.map(renderLink)}
@@ -187,50 +206,19 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
         </div>
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.nav
-            id="mobile-navigation"
-            className="mobile-nav"
-            aria-label="Primary navigation"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <motion.div
-              className="mobile-nav__inner"
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              variants={{
-                hidden: { opacity: 0, y: 16 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    delayChildren: 0.08,
-                    staggerChildren: 0.05,
-                  },
-                },
-              }}
-            >
-              {navigationLinks.map((link) => (
-                <motion.div
-                  key={link.to}
-                  variants={{
-                    hidden: { opacity: 0, y: 18 },
-                    visible: { opacity: 1, y: 0 },
-                  }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {renderLink(link)}
-                </motion.div>
-              ))}
-            </motion.div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      {(menuOpen || menuSeen) && (
+        <nav
+          id="mobile-navigation"
+          className={`mobile-nav ${menuOpen ? '' : 'is-leaving'}`}
+          aria-label="Primary navigation"
+        >
+          <div className="mobile-nav__inner">
+            {navigationLinks.map((link, order) => (
+              <div style={{ '--order': order }} key={link.to}>{renderLink(link)}</div>
+            ))}
+          </div>
+        </nav>
+      )}
     </>
   );
 }

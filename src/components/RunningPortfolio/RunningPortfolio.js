@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -19,6 +19,7 @@ import resumePdf from '../../assets/resume.pdf';
 import { education, experience, projects, skills } from '../../data/constants';
 import Landscape from '../../sky/Landscape';
 import useSky from '../../sky/useSky';
+import { glideToElement } from '../../utils/glideTo';
 import { fetchLatestSnapshot } from '../MarketRadar/marketRadarData';
 import { MinorOmenInterlude, SomewhereInterlude } from './LabInterludes';
 import './RunningPortfolio.css';
@@ -73,13 +74,14 @@ function pad(value) {
   return String(value).padStart(2, '0');
 }
 
-function useLiveClock() {
+/* Whoever calls this re-renders on every tick, so it belongs in the smallest piece that shows the time. */
+function useLiveClock(interval = 1000) {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    const timer = window.setInterval(() => setNow(new Date()), interval);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [interval]);
 
   return now;
 }
@@ -415,7 +417,7 @@ function useAccordion(initial = 0) {
         opening ? panels[index]?.scrollHeight ?? 0 : 0,
         openIndex === null ? 0 : panels[openIndex]?.scrollHeight ?? 0,
       );
-      const seconds = Math.min(0.95, Math.max(0.5, 0.4 + travel / 1700));
+      const seconds = Math.min(0.44, Math.max(0.26, 0.2 + travel / 3200));
       list.style.setProperty('--acc-dur', `${seconds.toFixed(2)}s`);
       followRow(event?.currentTarget, opening ? panels[index] : null, openIndex === null ? null : panels[openIndex]);
     }
@@ -505,7 +507,20 @@ function LiveSurfaceLauncher() {
   );
 }
 
-function MachineNoteView({ quantfusion, spotifyData, marketRadarSnapshot, now, currentSources }) {
+/* Counts the seconds by itself, so the rest of the page is left alone. */
+function SourceTimes({ regimeAt, spotifyAt, radarAt }) {
+  const now = useLiveClock();
+  return (
+    <div>
+      <span>QuantFusion · {formatDataAge(regimeAt, now)}</span>
+      <span>Spotify Brain · {formatDataAge(spotifyAt, now)}</span>
+      <span>Market Radar · {formatDataAge(radarAt, now)}</span>
+      <span>Written {formatSourceTime(now)}</span>
+    </div>
+  );
+}
+
+function MachineNoteView({ quantfusion, spotifyData, marketRadarSnapshot, currentSources }) {
   const regime = quantfusion.regime?.regime;
   const mood = spotifyData.next_prediction?.mood_label;
   const marketConditions = marketRadarSnapshot?.macroConditions;
@@ -527,17 +542,18 @@ function MachineNoteView({ quantfusion, spotifyData, marketRadarSnapshot, now, c
           ? 'All three sources are available.'
           : `${currentSources} of ${LIVE_DATA_SOURCE_COUNT} sources are available.`}
       </p>
-      <div>
-        <span>QuantFusion · {formatDataAge(quantfusion.regime?.ts, now)}</span>
-        <span>Spotify Brain · {formatDataAge(spotifyData.generated_at, now)}</span>
-        <span>Market Radar · {formatDataAge(marketRadarSnapshot?.generatedAt, now)}</span>
-        <span>Written {formatSourceTime(now)}</span>
-      </div>
+      <SourceTimes
+        regimeAt={quantfusion.regime?.ts}
+        spotifyAt={spotifyData.generated_at}
+        radarAt={marketRadarSnapshot?.generatedAt}
+      />
     </div>
   );
 }
 
-function LiveOperations({ now, telemetry }) {
+function LiveOperations({ telemetry }) {
+  /* Freshness is measured in hours, so a look at the clock once a minute is plenty. */
+  const now = useLiveClock(60000);
   const { quantfusion, spotify, marketRadar, refresh } = telemetry;
   const spotifyData = spotify.data || {};
   const marketRadarSnapshot = marketRadar.snapshot;
@@ -597,7 +613,6 @@ function LiveOperations({ now, telemetry }) {
               quantfusion={quantfusion}
               spotifyData={spotifyData}
               marketRadarSnapshot={marketRadarSnapshot}
-              now={now}
               currentSources={currentSources}
             />
           </div>
@@ -894,18 +909,44 @@ function ContactConsole() {
   );
 }
 
+/*
+  These take no props, so they sit out the page's own re-renders (the sky's clock, each live-data
+  update) instead of rebuilding every row.
+*/
+const Launcher = memo(LiveSurfaceLauncher);
+const Catalogue = memo(SystemsCatalogue);
+const Roles = memo(RoleList);
+const Contact = memo(ContactConsole);
+const Somewhere = memo(SomewhereInterlude);
+const MinorOmen = memo(MinorOmenInterlude);
+
+/* Links to a section of this page glide there quickly. The skip link keeps the browser's own jump. */
+function glideToSection(event) {
+  const link = event.target.closest?.('a[href^="#"]:not(.hm-skip)');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  const target = document.getElementById(link.getAttribute('href').slice(1));
+  if (!target) return;
+  event.preventDefault();
+  window.history.replaceState(null, '', link.getAttribute('href'));
+  glideToElement(target);
+}
+
 export default function RunningPortfolio() {
-  const now = useLiveClock();
   const telemetry = useLiveSurfaceTelemetry();
   const { sky, cycle, isLive, clock } = useSky();
 
   return (
-    <div className="hm" id="top" style={sky.vars} data-sky-tone={sky.tone}>
+    <div className="hm" id="top" style={sky.vars} data-sky-tone={sky.tone} onClick={glideToSection}>
       <a className="hm-skip" href="#projects">Skip to projects</a>
 
       <main className="hm-main">
         <section className="hm-hero hm-scene" aria-labelledby="hm-title">
-          <Landscape moon={sky.moon} />
+          <Landscape
+            phase={sky.moon.phase}
+            illumination={sky.moon.illumination}
+            litOnLeft={sky.moon.litOnLeft}
+            starry={sky.palette.stars > 0.01}
+          />
 
           <div className="hm-wrap hm-hero__grid">
             <div className="hm-hero__copy">
@@ -936,7 +977,7 @@ export default function RunningPortfolio() {
 
         <section className="hm-surfaces deep-panel" aria-label="Live projects">
           <div className="hm-wrap">
-            <LiveSurfaceLauncher />
+            <Launcher />
           </div>
         </section>
 
@@ -947,15 +988,15 @@ export default function RunningPortfolio() {
               Deployed products, open-source code and documented builds. Each label
               says what you can open from here.
             </p>
-            <SystemsCatalogue />
+            <Catalogue />
           </div>
         </section>
 
-        <LiveOperations now={now} telemetry={telemetry} />
+        <LiveOperations telemetry={telemetry} />
 
         <div className="hm-interlude">
           <div className="hm-wrap">
-            <SomewhereInterlude />
+            <Somewhere />
           </div>
         </div>
 
@@ -966,7 +1007,7 @@ export default function RunningPortfolio() {
               Where I have worked, most recent first. Open a row for the details.
             </p>
 
-            <RoleList />
+            <Roles />
 
             <div className="hm-credentials">
               <div className="hm-education">
@@ -999,14 +1040,14 @@ export default function RunningPortfolio() {
 
         <div className="hm-interlude">
           <div className="hm-wrap">
-            <MinorOmenInterlude />
+            <MinorOmen />
           </div>
         </div>
 
         <section className="hm-contact" id="contact" aria-labelledby="contact-heading">
           <div className="hm-wrap">
             <SectionHead headingId="contact-heading" number="04" name="Get in touch" meta="I reply by email" />
-            <ContactConsole />
+            <Contact />
           </div>
         </section>
       </main>

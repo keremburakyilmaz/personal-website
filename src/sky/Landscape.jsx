@@ -1,3 +1,4 @@
+import { memo, useEffect, useRef, useState } from 'react';
 import { moonPath } from './skyModel';
 import './Landscape.css';
 
@@ -25,11 +26,33 @@ function scatterStars(count, seed) {
     y: Math.round(next() ** 1.5 * 520),
     r: (0.5 + next() * 1.1).toFixed(2),
     o: (0.35 + next() * 0.65).toFixed(2),
-    twinkle: index % 6 === 0,
+    /* Every sixth star twinkles, in one of three groups that are out of step with each other. */
+    group: index % 6 === 0 ? (index / 6) % 3 : null,
   }));
 }
 
 const STARS = scatterStars(110, 20261230);
+const STEADY = STARS.filter((star) => star.group === null);
+const TWINKLING = [0, 1, 2].map((group) => STARS.filter((star) => star.group === group));
+
+/*
+  One sheet of stars. The twinkling ones sit on sheets of their own, so a sheet fades as a whole on
+  the graphics card and nothing is repainted.
+*/
+function Stars({ stars, phase }) {
+  return (
+    <svg
+      className={phase === undefined ? 'sky__stars' : 'sky__stars sky__stars--twinkle'}
+      style={phase === undefined ? undefined : { '--phase': phase }}
+      viewBox="0 0 1440 560"
+      preserveAspectRatio="xMidYMin slice"
+    >
+      {stars.map((star) => (
+        <circle cx={star.x} cy={star.y} r={star.r} opacity={star.o} key={`${star.x}-${star.y}`} />
+      ))}
+    </svg>
+  );
+}
 
 function Hills({ fit, className }) {
   return (
@@ -40,38 +63,38 @@ function Hills({ fit, className }) {
 }
 
 /*
-  The backdrop of a scene. Every colour and position comes from the CSS
-  variables that useSky puts on an ancestor; only the moon's shape is drawn here.
+  The backdrop of a scene. Every colour and position comes from the CSS variables that useSky puts
+  on an ancestor; only the moon's shape is drawn here. Its motion rests while it is off screen.
 */
-export default function Landscape({ moon }) {
+function Landscape({ phase, illumination, litOnLeft, starry }) {
+  const root = useRef(null);
+  const [resting, setResting] = useState(false);
+
+  useEffect(() => {
+    if (!root.current || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setResting(!entry.isIntersecting));
+    observer.observe(root.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="sky sky--hero" aria-hidden="true">
+    <div className={`sky sky--hero${resting ? ' sky--resting' : ''}`} aria-hidden="true" ref={root}>
       <div className="sky__gradient" />
 
-      <svg className="sky__stars" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMin slice">
-        {STARS.map((star) => (
-          <circle
-            className={star.twinkle ? 'sky__star--twinkle' : undefined}
-            cx={star.x}
-            cy={star.y}
-            r={star.r}
-            opacity={star.o}
-            key={`${star.x}-${star.y}`}
-          />
-        ))}
-      </svg>
+      <Stars stars={STEADY} />
+      {starry && TWINKLING.map((stars, group) => <Stars stars={stars} phase={group} key={group} />)}
 
       <div className="sky__sun">
         <i className="sky__sun-glow" />
         <i className="sky__sun-disc" />
       </div>
 
-      <div className="sky__moon" style={{ '--moon-lit': moon.illumination.toFixed(3) }}>
+      <div className="sky__moon" style={{ '--moon-lit': illumination.toFixed(3) }}>
         <i className="sky__moon-glow" />
         <svg viewBox="-44 -44 88 88">
           <defs>
             <clipPath id="sky-moon-lit">
-              <path d={moonPath(moon.phase)} transform={moon.litOnLeft ? 'scale(-1 1)' : undefined} />
+              <path d={moonPath(phase)} transform={litOnLeft ? 'scale(-1 1)' : undefined} />
             </clipPath>
           </defs>
           <circle className="sky__moon-shade" r="40" />
@@ -92,3 +115,6 @@ export default function Landscape({ moon }) {
     </div>
   );
 }
+
+/* Redrawn only when the moon or the stars change, not on every tick of the sky's clock. */
+export default memo(Landscape);

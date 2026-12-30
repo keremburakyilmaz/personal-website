@@ -9,8 +9,8 @@
   --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Rows opening and closing. The duration is set per click from the distance travelled. */
-  --acc-dur: 0.6s;
-  --acc-ease: cubic-bezier(0.4, 0, 0.15, 1);
+  --acc-dur: 0.32s;
+  --acc-ease: cubic-bezier(0.25, 0.6, 0.2, 1);
 
   /* Glass only blurs where there is a picture behind it. On the flat page it would cost frames for nothing. */
   --glass-filter: none;
@@ -43,6 +43,11 @@
   --glass-line: rgba(255, 255, 255, 0.12);
   --glass-hl: rgba(255, 255, 255, 0.08);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 30px 60px -36px rgba(0, 0, 0, 0.85);
+}
+
+/* On phones the glass keeps its tint but not its blur: the hills behind it are flat colour anyway. */
+@media (pointer: coarse), (max-width: 760px) {
+  .hm .hm-scene { --glass-filter: none !important; }
 }
 
 /* Inside a scene the ink follows the sky, not the theme. */
@@ -289,14 +294,14 @@
 
 .hm-hero__copy > *,
 .hm-hero__side > * {
-  animation: hm-rise 0.9s var(--hm-ease) both;
+  animation: hm-rise 0.55s var(--hm-ease) both;
 }
 
-.hm-hero__copy > :nth-child(2) { animation-delay: 0.08s; }
-.hm-hero__copy > :nth-child(3) { animation-delay: 0.16s; }
-.hm-hero__copy > :nth-child(4) { animation-delay: 0.24s; }
-.hm-hero__side > :nth-child(1) { animation-delay: 0.3s; }
-.hm-hero__side > :nth-child(2) { animation-delay: 0.38s; }
+.hm-hero__copy > :nth-child(2) { animation-delay: 0.04s; }
+.hm-hero__copy > :nth-child(3) { animation-delay: 0.08s; }
+.hm-hero__copy > :nth-child(4) { animation-delay: 0.12s; }
+.hm-hero__side > :nth-child(1) { animation-delay: 0.15s; }
+.hm-hero__side > :nth-child(2) { animation-delay: 0.19s; }
 
 .hm-hero__kicker {
   display: flex;
