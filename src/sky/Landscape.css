@@ -1,0 +1,197 @@
+/*
+  A sky, a sun, a moon and six ridges of hills. Colours and positions arrive
+  as CSS variables from useSky, so the same markup is dawn, noon or night.
+*/
+
+.sky {
+  --horizon: 60%;
+  --hills-h: 51%;
+  --sun-size: clamp(7rem, 12vw, 11rem);
+  --sun-x0: 50%;
+  --sun-x1: 65%;
+  --sun-peak: 21%;
+  --moon-size: clamp(3.4rem, 5.2vw, 4.75rem);
+  --moon-x0: 54%;
+  --moon-x1: 63%;
+  --moon-peak: 15%;
+  --scrim-at: 26% 46%;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky__gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--sky-top) 0%,
+    var(--sky-mid) 44%,
+    var(--sky-low) 72%,
+    var(--sky-low) 100%
+  );
+}
+
+.sky__stars {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 64%;
+  opacity: var(--stars, 0);
+}
+
+.sky__stars circle { fill: #fdfbf0; }
+.sky__star--twinkle { animation: sky-twinkle 5.2s ease-in-out infinite; }
+.sky__star--twinkle:nth-of-type(12n + 1) { animation-delay: -1.7s; }
+.sky__star--twinkle:nth-of-type(12n + 7) { animation-delay: -3.4s; }
+
+/* The sun and the moon ride an arc: along it by --*-p, above the horizon by --*-arc. */
+.sky__sun,
+.sky__moon {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.sky__sun {
+  left: calc(var(--sun-x0) + (var(--sun-x1) - var(--sun-x0)) * var(--sun-p, 0.5));
+  top: calc(var(--horizon) - (var(--horizon) - var(--sun-peak)) * var(--sun-arc, 1));
+  width: var(--sun-size);
+  opacity: var(--sun-o, 1);
+}
+
+.sky__sun i,
+.sky__moon-glow {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.sky__sun-disc {
+  inset: 0;
+  background: var(--sun, #fff9e2);
+}
+
+.sky__sun-glow {
+  inset: -105%;
+  background: radial-gradient(closest-side, var(--sun, #fff9e2) 0%, transparent 100%);
+  opacity: calc(var(--sun-glow-o, 0.8) * 0.9);
+  animation: sky-breathe 9s ease-in-out infinite;
+}
+
+.sky__moon {
+  left: calc(var(--moon-x0) + (var(--moon-x1) - var(--moon-x0)) * var(--moon-p, 0.5));
+  top: calc(var(--horizon) - (var(--horizon) - var(--moon-peak)) * var(--moon-arc, 1));
+  width: var(--moon-size);
+  opacity: var(--moon-o, 0);
+}
+
+.sky__moon svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.sky__moon-glow {
+  inset: -130%;
+  background: radial-gradient(closest-side, rgba(244, 241, 223, 0.5) 0%, transparent 100%);
+  opacity: calc(var(--stars, 0) * var(--moon-lit, 1) * 0.75);
+}
+
+/* By day the moon is a plain pale disc; its seas come out with the stars. */
+.sky__moon-shade { fill: rgba(244, 241, 223, 0.1); }
+.sky__moon-face { fill: #fbf9ec; }
+
+.sky__moon-sea {
+  fill: rgba(120, 138, 132, 0.22);
+  opacity: var(--stars, 0);
+}
+
+.sky__hills {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--hills-h);
+  display: block;
+  overflow: visible;
+}
+
+.sky__hills--narrow { display: none; }
+
+.sky__hills path {
+  animation: sky-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--ridge) * 70ms);
+}
+
+.sky__hills path:nth-child(1) { fill: var(--hill-1); }
+.sky__hills path:nth-child(2) { fill: var(--hill-2); }
+.sky__hills path:nth-child(3) { fill: var(--hill-3); }
+.sky__hills path:nth-child(4) { fill: var(--hill-4); }
+.sky__hills path:nth-child(5) { fill: var(--hill-5); }
+.sky__hills path:nth-child(6) { fill: var(--hill-6); }
+
+/* A soft wash behind the text. It is clear except in the minutes around dawn and dusk. */
+.sky__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 56% 60% at var(--scrim-at),
+    var(--scene-scrim-color, transparent) 0%,
+    var(--scene-scrim-color, transparent) 50%,
+    transparent 100%
+  );
+  opacity: var(--scene-scrim, 0);
+}
+
+.sky__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.2;
+}
+
+@keyframes sky-twinkle {
+  50% { opacity: 0.15; }
+}
+
+@keyframes sky-breathe {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes sky-rise {
+  from { transform: translateY(2.25rem); }
+}
+
+@media (max-width: 760px) {
+  .sky {
+    --hills-h: 15rem;
+    --horizon: calc(100% - 11.5rem);
+    --sun-size: 6.5rem;
+    --sun-x0: 56%;
+    --sun-x1: 84%;
+    --sun-peak: calc(100% - 16.75rem);
+    --moon-size: 3.4rem;
+    --moon-x0: 14%;
+    --moon-x1: 42%;
+    --moon-peak: calc(100% - 17.5rem);
+    --scrim-at: 50% 30%;
+  }
+
+  .sky__stars { height: 42%; }
+  .sky__hills--wide { display: none; }
+  .sky__hills--narrow { display: block; }
+  .sky__scrim { background: var(--scene-scrim-color, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky__star--twinkle,
+  .sky__sun-glow,
+  .sky__hills path { animation: none; }
+}

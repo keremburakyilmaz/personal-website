@@ -21,8 +21,8 @@ export default function NotFound() {
             have moved, expired, or never existed.
           </p>
           <nav aria-label="404 recovery links">
-            <Link to="/">RETURN HOME <ArrowUpRight size={14} aria-hidden="true" /></Link>
-            <Link to="/lab">ENTER THE LAB <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link to="/">Return home <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link to="/lab">Enter the lab <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </nav>
         </div>
       </div>

@@ -42,7 +42,7 @@ export default function SystemRunning() {
 
   return (
     <div className="system-container">
-      <div className="system-content">
+      <div className="system-content deep-panel">
         <div className="system-header">
           <h1 className="system-title">the system is running</h1>
           <span className="system-status">status: overcommitted</span>

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f6f4ef" />
     <meta
       name="description"
       content="Kerem Burak Yılmaz builds production AI systems, ML pipelines, financial intelligence backends, and product infrastructure."
@@ -30,10 +30,33 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      // Pick the theme before first paint: an explicit choice wins, otherwise
+      // follow the system setting.
+      (function () {
+        var theme = null;
+        try { theme = window.localStorage.getItem('kby-theme'); } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#101312' : '#f6f4ef');
+      }());
+    </script>
     <style>
       html {
-        background: #0b0b0b;
-        color: #eae6e1;
+        background: #f6f4ef;
+        color: #123524;
+      }
+
+      html[data-theme='dark'] {
+        background: #101312;
+        color: #f4efe1;
       }
 
       body {

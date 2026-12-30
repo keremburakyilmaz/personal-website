@@ -7,12 +7,12 @@ import { buildPredictionView } from './spotifyPredictionView';
 import { spotifyPlaylists } from './spotifyPlaylists';
 
 const MOOD_PALETTE = [
-  '#ededed',
-  '#cfcfcf',
-  '#b3b3b3',
-  '#979797',
-  '#7b7b7b',
-  '#5f5f5f'
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-6)'
 ];
 
 const data = dashboardData;
@@ -125,9 +125,9 @@ export default function SpotifyBrain() {
   // Get confidence color
   const getConfidenceColor = (confidence) => {
     const conf = safeNumber(confidence, 0);
-    if (conf >= 0.8) return '#ededed';
-    if (conf >= 0.5) return '#8a8a8a';
-    return '#d71921';
+    if (conf >= 0.8) return 'var(--good)';
+    if (conf >= 0.5) return 'var(--warn)';
+    return 'var(--bad)';
   };
 
   // Get mood color based on cluster - supports 3-15 clusters with muted colors
@@ -391,26 +391,26 @@ export default function SpotifyBrain() {
             )}
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={sessionProbsData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#242424" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="hourLabel"
-                  stroke="#343434"
-                  tick={{ fill: '#8a8a8a', fontSize: 11 }}
+                  stroke="var(--line-strong)"
+                  tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
                 />
                 <YAxis
-                  stroke="#343434"
-                  tick={{ fill: '#8a8a8a', fontSize: 11 }}
-                  label={{ value: 'Probability', angle: -90, position: 'insideLeft', fill: '#8a8a8a', fontSize: 11 }}
+                  stroke="var(--line-strong)"
+                  tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
+                  label={{ value: 'Probability', angle: -90, position: 'insideLeft', fill: 'var(--ink-faint)', fontSize: 11 }}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0a0a0a',
-                    border: '1px solid #343434',
-                    borderRadius: '1px',
-                    color: '#ededed',
+                    backgroundColor: 'var(--paper-raised)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '14px',
+                    color: 'var(--ink)',
                     fontSize: '0.85rem'
                   }}
-                  cursor={{ fill: 'rgba(255, 255, 255, 0.035)' }}
+                  cursor={{ fill: 'var(--wash)' }}
                   formatter={(value) => [safeToFixed(safeNumber(value, 0) * 100, 1) + '%', 'Probability']}
                 />
                 <Bar
@@ -421,14 +421,14 @@ export default function SpotifyBrain() {
                   {sessionProbsData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={entry.isCurrentHour ? '#d71921' : 'url(#sessionGradient)'}
+                      fill={entry.isCurrentHour ? 'var(--clay)' : 'url(#sessionGradient)'}
                     />
                   ))}
                 </Bar>
                 <defs>
                   <linearGradient id="sessionGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8a8a8a" stopOpacity={0.65} />
-                    <stop offset="100%" stopColor="#505050" stopOpacity={0.32} />
+                    <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.85} />
+                    <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.35} />
                   </linearGradient>
                 </defs>
               </BarChart>
@@ -441,53 +441,53 @@ export default function SpotifyBrain() {
             {moodTrajectoryData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={moodTrajectoryData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#242424" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis
                   dataKey="time"
-                  stroke="#343434"
-                  tick={{ fill: '#8a8a8a', fontSize: 11 }}
+                  stroke="var(--line-strong)"
+                  tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
                 />
                 <YAxis
                   yAxisId="left"
-                  stroke="#343434"
-                  tick={{ fill: '#8a8a8a', fontSize: 11 }}
-                  label={{ value: 'Valence', angle: -90, position: 'insideLeft', fill: '#8a8a8a', fontSize: 11 }}
+                  stroke="var(--line-strong)"
+                  tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
+                  label={{ value: 'Valence', angle: -90, position: 'insideLeft', fill: 'var(--ink-faint)', fontSize: 11 }}
                   domain={[0, 1]}
                 />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  stroke="#343434"
-                  tick={{ fill: '#8a8a8a', fontSize: 11 }}
-                  label={{ value: 'Energy', angle: 90, position: 'insideRight', fill: '#8a8a8a', fontSize: 11 }}
+                  stroke="var(--line-strong)"
+                  tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
+                  label={{ value: 'Energy', angle: 90, position: 'insideRight', fill: 'var(--ink-faint)', fontSize: 11 }}
                   domain={[0, 1]}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0a0a0a',
-                    border: '1px solid #343434',
-                    borderRadius: '1px',
-                    color: '#ededed',
+                    backgroundColor: 'var(--paper-raised)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '14px',
+                    color: 'var(--ink)',
                     fontSize: '0.85rem'
                   }}
                 />
-                <Legend wrapperStyle={{ color: '#8a8a8a', fontSize: '0.8rem' }} />
+                <Legend wrapperStyle={{ color: 'var(--ink-faint)', fontSize: '0.8rem' }} />
                 <Line
                   yAxisId="left"
                   type="monotone"
                   dataKey="valence"
-                  stroke="#ededed"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
-                  dot={{ fill: '#ededed', r: 3 }}
+                  dot={{ fill: 'var(--chart-1)', r: 3 }}
                   name="Valence"
                 />
                 <Line
                   yAxisId="right"
                   type="monotone"
                   dataKey="energy"
-                  stroke="#8a8a8a"
+                  stroke="var(--chart-3)"
                   strokeWidth={2}
-                  dot={{ fill: '#8a8a8a', r: 3 }}
+                  dot={{ fill: 'var(--chart-3)', r: 3 }}
                   name="Energy"
                 />
               </LineChart>
@@ -518,15 +518,15 @@ export default function SpotifyBrain() {
                     <div className="cluster-radar">
                       <ResponsiveContainer width="100%" height={200}>
                         <RadarChart data={radarData}>
-                          <PolarGrid stroke="#242424" />
+                          <PolarGrid stroke="var(--chart-grid)" />
                           <PolarAngleAxis
                             dataKey="feature"
-                            tick={{ fill: '#8a8a8a', fontSize: 11 }}
+                            tick={{ fill: 'var(--ink-faint)', fontSize: 11 }}
                           />
                           <PolarRadiusAxis
                             angle={90}
                             domain={[0, 100]}
-                            tick={{ fill: '#8a8a8a', fontSize: 10 }}
+                            tick={{ fill: 'var(--ink-faint)', fontSize: 10 }}
                           />
                           <Radar
                             name="Features"
@@ -538,10 +538,10 @@ export default function SpotifyBrain() {
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: '#0a0a0a',
-                              border: '1px solid #343434',
-                              borderRadius: '1px',
-                              color: '#ededed',
+                              backgroundColor: 'var(--paper-raised)',
+                              border: '1px solid var(--line)',
+                              borderRadius: '14px',
+                              color: 'var(--ink)',
                               fontSize: '0.85rem'
                             }}
                             formatter={(value) => [safeToFixed(safeNumber(value, 0), 1) + '%', 'Value']}

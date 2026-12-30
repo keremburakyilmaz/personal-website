@@ -11,10 +11,10 @@ test('renders the systems portfolio', () => {
     </MemoryRouter>
   );
   expect(screen.getByRole('heading', { name: /systems that keep running/i })).toBeInTheDocument();
-  expect(screen.getAllByText('QUANTFUSION').length).toBeGreaterThan(0);
-  expect(screen.getByText('06 ACTIVE')).toBeInTheDocument();
-  expect(screen.getAllByText('MARKET RADAR').length).toBeGreaterThan(0);
-  expect(screen.getAllByText('LAB').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('QuantFusion').length).toBeGreaterThan(0);
+  expect(screen.getByText('6 live')).toBeInTheDocument();
+  expect(screen.getAllByText('Market Radar').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('Lab').length).toBeGreaterThan(0);
   expect(screen.getByText('Quantus Labs')).toBeInTheDocument();
   expect(screen.getByText('Software Engineering')).toBeInTheDocument();
   expect(screen.getByText('June 2026 - Present')).toBeInTheDocument();
@@ -22,7 +22,7 @@ test('renders the systems portfolio', () => {
   expect(screen.getByText(/Cloudflare \(R2, DNS, CORS\)/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /read cv/i })).toHaveAttribute('href', `${resumePdf}?v=1`);
   expect(
-    within(screen.getByRole('region', { name: /live machine note/i }))
+    within(screen.getByRole('region', { name: /latest outputs/i }))
       .getByRole('link', { name: /no current market read/i })
   ).toHaveAttribute('href', '/market-radar');
 });

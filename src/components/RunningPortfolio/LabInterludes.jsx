@@ -53,8 +53,8 @@ export function SomewhereInterlude() {
   return (
     <aside className="rp-lab-interlude rp-somewhere-interlude" aria-label="Somewhere, It Is lab interlude">
       <div className="rp-lab-interlude__meta">
-        <span>LAB / 003</span>
-        <span>{place.name.toUpperCase()} / {place.country.toUpperCase()}</span>
+        <span>From the lab</span>
+        <span>{place.name}, {place.country}</span>
       </div>
       {weather ? (
         <p>
@@ -64,7 +64,7 @@ export function SomewhereInterlude() {
       ) : (
         <p>Somewhere in <strong>{place.name}</strong>, the weather is still arriving.</p>
       )}
-      <Link to="/lab/somewhere">OPEN INSTRUMENT <ArrowUpRight size={13} aria-hidden="true" /></Link>
+      <Link to="/lab/somewhere">Open in the lab <ArrowUpRight size={13} aria-hidden="true" /></Link>
     </aside>
   );
 }
@@ -107,8 +107,8 @@ export function MinorOmenInterlude() {
   return (
     <aside className="rp-lab-interlude rp-omen-interlude" aria-label="Minor Omen lab interlude">
       <div className="rp-lab-interlude__meta">
-        <span>LAB / 005 / MINOR OMEN</span>
-        <span>{date} / ISTANBUL</span>
+        <span>From the lab · Minor omen</span>
+        <span>Istanbul · {date}</span>
       </div>
       <blockquote>
         {omen ? (
@@ -123,7 +123,7 @@ export function MinorOmenInterlude() {
       </blockquote>
       <div className="rp-omen-interlude__footer">
         <span>{weather ? weatherSentence(weather.weather_code).toUpperCase() : 'READING THE SKY'}</span>
-        <Link to="/lab/minor-omen">OPEN INSTRUMENT <ArrowUpRight size={13} aria-hidden="true" /></Link>
+        <Link to="/lab/minor-omen">Open in the lab <ArrowUpRight size={13} aria-hidden="true" /></Link>
       </div>
     </aside>
   );

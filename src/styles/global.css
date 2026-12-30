@@ -1,26 +1,188 @@
-@import url('https://fonts.googleapis.com/css2?family=Doto:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Hanken+Grotesk:ital,wght@0,200..800;1,300..600&display=swap');
 
+/*
+  Neutral paper and ink; phthalo green is the accent, with five pastels.
+  Hanken Grotesk carries the page: light for titles with one semibold phrase,
+  regular for reading, tracked capitals for labels. Geist Mono is kept for
+  data. Surfaces are frosted glass.
+*/
 :root {
-  --primary: #d71921;
-  --primary-dark: #b5121a;
-  --secondary: #8a8a8a;
-  --dark: #0a0a0a;
-  --darker: #070707;
-  --light: #ededed;
-  --gray: #8a8a8a;
-  --faint: #505050;
-  --content-width: 1360px;
-  --card-bg: #0c0c0c;
-  --card-border: #242424;
-  --card-shadow: none;
-  --font-grotesk: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
-  --font-display: 'Doto', var(--font-mono);
-  --global-header-height: 72px;
-  --global-header-height-mobile: 64px;
-  --ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
-  --transition-base: 0.3s var(--ease-editorial);
-  --transition-fast: 0.16s ease;
+  color-scheme: light;
+
+  /* Fixed pigments: the same in both themes */
+  --phthalo: #123524;
+  --phthalo-deep: #0c2619;
+  --phthalo-soft: #1d4a35;
+  --forest: #2f6b4f;
+  --moss: #5c8a70;
+  --sage: #9dbfa8;
+  --mint: #cfe6d6;
+  --butter: #f6e7b0;
+  --blush: #f7cdd8;
+  --lilac: #dcd5f0;
+  --sky: #cde1ee;
+  --pistachio: #dbe7b4;
+  --cream: #fbfbf2;
+
+  /* Light theme: warm off-white page, near-black ink; green only as the accent */
+  --paper: #f6f4ef;
+  --paper-raised: #fdfcf9;
+  --paper-sunk: #eae8e1;
+  --ink: #171b19;
+  --ink-soft: #474c49;
+  --ink-faint: #6b716d;
+  --accent: #2f6b4f;
+  --accent-soft: #cfe6d6;
+  --solid: #123524;
+  --solid-hover: #1d4a35;
+  --on-solid: #fbfbf2;
+  --line: rgba(22, 26, 24, 0.12);
+  --line-strong: rgba(22, 26, 24, 0.24);
+  --wash: rgba(22, 26, 24, 0.05);
+  --wash-2: rgba(22, 26, 24, 0.08);
+  --wash-3: rgba(22, 26, 24, 0.13);
+
+  --mint-soft: #d8ebdc;
+  --butter-soft: #faf2d3;
+  --blush-soft: #fbe2e8;
+  --lilac-soft: #ece8f7;
+  --sky-soft: #dfecf5;
+  --pistachio-soft: #e2ecc4;
+
+  --clay: #c64f72;
+  --clay-deep: #a63a5c;
+  --good: #2f6b4f;
+  --good-soft: rgba(47, 107, 79, 0.12);
+  --good-line: rgba(47, 107, 79, 0.36);
+  --bad: #c64f72;
+  --bad-soft: rgba(198, 79, 114, 0.12);
+  --bad-line: rgba(198, 79, 114, 0.4);
+  --warn: #a97d1f;
+  --warn-soft: rgba(169, 125, 31, 0.13);
+  --warn-line: rgba(169, 125, 31, 0.4);
+  --info: #4b7c9c;
+  --info-soft: rgba(75, 124, 156, 0.12);
+  --info-line: rgba(75, 124, 156, 0.4);
+  --accent-line: rgba(47, 107, 79, 0.36);
+
+  /* Data series: readable pastels on paper */
+  --chart-1: #2f6b4f;
+  --chart-2: #dcb657;
+  --chart-3: #e3839f;
+  --chart-4: #a595d6;
+  --chart-5: #7fb0cf;
+  --chart-6: #b9b29c;
+  --chart-grid: rgba(22, 26, 24, 0.1);
+
+  --deep-edge: transparent;
+  --nav-bg: rgba(255, 255, 255, 0.46);
+  --nav-bg-solid: rgba(253, 252, 249, 0.8);
+  --nav-line: rgba(255, 255, 255, 0.85);
+  --glow-1: #faf2d3;
+  --glow-2: #ece8f7;
+  --shadow-soft: 0 1px 2px rgba(22, 26, 24, 0.04), 0 14px 34px -18px rgba(22, 26, 24, 0.22);
+  --shadow-lift: 0 2px 4px rgba(22, 26, 24, 0.05), 0 26px 48px -22px rgba(22, 26, 24, 0.3);
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+
+  --font-display: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-grotesk: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --content-width: 1240px;
+  --global-header-height: 88px;
+  --global-header-height-mobile: 76px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 0.35s var(--ease-editorial);
+  --transition-fast: 0.18s ease;
+
+}
+
+/* Names the older route stylesheets still read. Re-resolved inside deep panels. */
+:root,
+.deep-panel {
+  --primary: var(--clay);
+  --primary-dark: var(--clay-deep);
+  --secondary: var(--ink-faint);
+  --dark: var(--paper);
+  --darker: var(--paper-sunk);
+  --light: var(--ink);
+  --gray: var(--ink-soft);
+  --faint: var(--ink-faint);
+  --card-bg: var(--paper-raised);
+  --card-border: var(--line);
+  --card-shadow: var(--shadow-soft);
+}
+
+/*
+  Dark theme: near-black page and surfaces, off-white ink, mint accent.
+  `.deep-panel` borrows the same inks so a phthalo block reads correctly on
+  the light page too.
+*/
+:root[data-theme='dark'],
+.deep-panel {
+  color-scheme: dark;
+
+  --paper: #101312;
+  --paper-raised: #191d1b;
+  --paper-sunk: #0b0d0c;
+  --ink: #f2f2ec;
+  --ink-soft: #c3c7c2;
+  --ink-faint: #8b918c;
+  --accent: #a9d6bb;
+  --accent-soft: rgba(169, 214, 187, 0.24);
+  --solid: #cfe6d6;
+  --solid-hover: #e4f1e6;
+  --on-solid: #123524;
+  --line: rgba(238, 240, 236, 0.13);
+  --line-strong: rgba(238, 240, 236, 0.28);
+  --wash: rgba(238, 240, 236, 0.06);
+  --wash-2: rgba(238, 240, 236, 0.1);
+  --wash-3: rgba(238, 240, 236, 0.16);
+
+  --mint-soft: #184632;
+  --butter-soft: #3a4229;
+  --blush-soft: #4a3539;
+  --lilac-soft: #34364c;
+  --sky-soft: #23404a;
+  --pistachio-soft: #2c462b;
+
+  --clay: #f3a6b8;
+  --clay-deep: #f7c0cd;
+  --good: #a9d6bb;
+  --good-soft: rgba(169, 214, 187, 0.14);
+  --good-line: rgba(169, 214, 187, 0.4);
+  --bad: #f3a6b8;
+  --bad-soft: rgba(243, 166, 184, 0.15);
+  --bad-line: rgba(243, 166, 184, 0.42);
+  --warn: #f0d98c;
+  --warn-soft: rgba(240, 217, 140, 0.14);
+  --warn-line: rgba(240, 217, 140, 0.4);
+  --info: #a9cfe6;
+  --info-soft: rgba(169, 207, 230, 0.14);
+  --info-line: rgba(169, 207, 230, 0.4);
+  --accent-line: rgba(169, 214, 187, 0.4);
+
+  --chart-1: #a9d6bb;
+  --chart-2: #f0d98c;
+  --chart-3: #f3a6b8;
+  --chart-4: #c9bdf0;
+  --chart-5: #a9cfe6;
+  --chart-6: #8b918c;
+  --chart-grid: rgba(238, 240, 236, 0.12);
+
+  --deep-edge: rgba(238, 240, 236, 0.14);
+  --nav-bg: rgba(24, 28, 26, 0.55);
+  --nav-bg-solid: rgba(24, 28, 26, 0.84);
+  --nav-line: rgba(238, 240, 236, 0.16);
+  --glow-1: rgba(47, 107, 79, 0.1);
+  --glow-2: rgba(246, 231, 176, 0.07);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 14px 34px -18px rgba(0, 0, 0, 0.75);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.25), 0 26px 48px -22px rgba(0, 0, 0, 0.85);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,18 +191,28 @@ html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
   overscroll-behavior-x: none;
-  background: var(--dark);
+  background: var(--paper);
+  scrollbar-color: var(--sage) transparent;
 }
 
 body {
   position: relative;
   min-width: 320px;
-  background: var(--dark);
-  color: var(--light);
+  background:
+    radial-gradient(60rem 38rem at 8% -6%, var(--glow-1) 0%, transparent 62%),
+    radial-gradient(52rem 34rem at 100% 4%, var(--glow-2) 0%, transparent 60%),
+    var(--paper);
+  background-repeat: no-repeat;
+  color: var(--ink-soft);
   font-family: var(--font-grotesk);
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.65;
   overflow-x: hidden;
   overscroll-behavior-x: none;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .app-container {
@@ -51,7 +223,7 @@ body {
 
 main {
   flex-grow: 1;
-  padding: 6.75rem clamp(1rem, 2.6vw, 2.5rem) 4rem;
+  padding: calc(var(--global-header-height) + 2.25rem) clamp(1rem, 3vw, 2.5rem) 5rem;
 }
 
 section {
@@ -63,11 +235,12 @@ section {
 .one-page-shell { display: flex; flex-direction: column; }
 .scroll-section { scroll-margin-top: 6.5rem; }
 
+/* Shared page header used by the dashboards */
 .page-header {
   position: relative;
-  margin-bottom: 2rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 2.25rem;
+  padding-bottom: 2.25rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .page-header__label,
@@ -77,52 +250,58 @@ section {
 }
 
 .page-header__label {
-  display: block;
-  margin-bottom: 0.8rem;
-  color: var(--primary);
-  font-size: 0.62rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  color: var(--phthalo);
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .page-header__title {
-  margin-bottom: 0.85rem;
-  color: var(--light);
-  font-family: var(--font-grotesk);
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  font-weight: 500;
-  letter-spacing: -0.065em;
-  line-height: 0.9;
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
 }
 
-.page-header__title span { color: inherit; }
+.page-header__title span { color: inherit; font-weight: 600; }
 
 .page-header__sub {
   max-width: 760px;
-  color: var(--gray);
-  font-size: 0.72rem;
-  line-height: 1.7;
-  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  font-family: var(--font-grotesk);
+  font-size: 0.98rem;
+  line-height: 1.65;
+  letter-spacing: 0;
 }
 
 .section-header { margin-bottom: 2.5rem; }
 .section-header h1,
 .secondary-section-header h1 {
-  color: var(--light);
-  font-family: var(--font-grotesk);
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
 }
 .section-header h1 { margin-bottom: 0.5rem; font-size: clamp(2.6rem, 6vw, 5rem); }
 .section-header h1 span,
 .secondary-section-header h1 span { color: inherit; }
 .section-header h1 span::after { display: none; }
-.section-subtitle { color: var(--gray); font-size: 0.7rem; line-height: 1.6; }
+.section-subtitle { color: var(--ink-faint); font-size: 0.78rem; line-height: 1.6; }
 .secondary-section-header { margin-bottom: 1.5rem; }
 .secondary-section-header h1 { font-size: clamp(1.5rem, 3vw, 2.4rem); }
-.section-divider { margin: 4rem 0 3rem; border: 0; height: 1px; background: var(--card-border); }
+.section-divider { margin: 4rem 0 3rem; border: 0; height: 1px; background: var(--line); }
 
 a,
 button,
@@ -134,25 +313,45 @@ input,
 select,
 textarea { font: inherit; }
 
-:focus-visible { outline: 1px solid var(--primary); outline-offset: 3px; }
-::selection { background: rgba(215, 25, 33, 0.3); color: var(--light); }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
 
-.home-main { padding: var(--global-header-height) 0 0; overflow: visible; }
-.system-main { padding: var(--global-header-height) 0 0; background: var(--dark); }
-.game-main { padding: var(--global-header-height) 0 0; background: var(--dark); }
+::selection { background: var(--mint); color: var(--phthalo); }
+
+.home-main { padding: 0; overflow: visible; }
+.system-main { padding: var(--global-header-height) 0 0; }
+.game-main { padding: var(--global-header-height) 0 0; }
 .valentine-main { padding: var(--global-header-height) 0 0; background: #fff8f0; }
-.valentine-main section { max-width: none; margin: 0; }
+.valentine-main section { width: 100%; max-width: none; margin: 0; }
 body:has(.valentine-main) { background: #fff8f0; }
 
 @media (max-width: 767px) {
-  main { padding: 5.75rem 1rem 3rem; }
+  main { padding: calc(var(--global-header-height-mobile) + 1.5rem) 1rem 3.5rem; }
+  .home-main { padding: 0; }
   .home-main .one-page-shell > .scroll-section:not(.home-section) { width: calc(100% - 2rem); }
-  .home-main,
   .system-main,
   .game-main,
   .valentine-main { padding-top: var(--global-header-height-mobile); }
 }
 
+/* Cross-fade everything for a moment when the theme is toggled. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    fill 0.4s ease,
+    stroke 0.4s ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after { transition: none !important; }
 }

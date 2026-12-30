@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Moon, Sun } from 'lucide-react';
+import useTheme from '../../theme/useTheme';
 import './Navigation.css';
 
 const primaryLinks = [
   { to: '/#top', section: 'top', label: 'Home', index: '01' },
-  { to: '/#systems', section: 'systems', label: 'Systems', index: '02' },
-  { to: '/#record', section: 'record', label: 'Record', index: '03' },
+  { to: '/#projects', section: 'projects', label: 'Projects', index: '02' },
+  { to: '/#experience', section: 'experience', label: 'Experience', index: '03' },
   { to: '/#contact', section: 'contact', label: 'Contact', index: '04' },
 ];
 
@@ -70,6 +72,8 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
   const location = useLocation();
   const navigate = useNavigate();
   const { istanbulTime, online } = useLiveStatus();
+  const { theme, toggleTheme } = useTheme();
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   const scrollToSection = (section) => {
     const targetHash = `#${section}`;
@@ -126,7 +130,7 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
 
   return (
     <>
-      <header className={`nav-container ${isScrolled ? 'scrolled' : ''}`}>
+      <header className={`nav-container ${isScrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}>
         <div className="nav-content">
           <Link
             to="/#top"
@@ -138,21 +142,33 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
             }}
           >
             <span className="nav-brand__mark">KBY</span>
-            <span className="nav-brand__slash" aria-hidden="true">/</span>
-            <span className="nav-brand__system">SYS.IST</span>
           </Link>
 
-          <div className="nav-telemetry" aria-label={`Istanbul time ${istanbulTime}. System ${online ? 'live' : 'offline'}.`}>
-            <span>ISTANBUL / UTC+3</span>
+          <div className="nav-telemetry" aria-label={`Istanbul time ${istanbulTime}. You are ${online ? 'online' : 'offline'}.`}>
+            <span>Istanbul</span>
             <time className="nav-telemetry__clock">{istanbulTime}</time>
             <span className={`nav-live-state ${online ? '' : 'nav-live-state--offline'}`}>
-              <i aria-hidden="true" />{online ? 'LIVE' : 'OFFLINE'}
+              <i aria-hidden="true" />{online ? 'Online' : 'Offline'}
             </span>
           </div>
 
           <nav className="desktop-nav" aria-label="Primary navigation">
-            {navigationLinks.map(renderLink)}
+            {primaryLinks.map(renderLink)}
+            <span className="nav-divider" aria-hidden="true" />
+            {secondaryLinks.map(renderLink)}
           </nav>
+
+          <button
+            className="nav-theme-toggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${nextTheme} theme`}
+            title={`Switch to ${nextTheme} theme`}
+          >
+            {theme === 'dark'
+              ? <Sun size={17} strokeWidth={1.8} aria-hidden="true" />
+              : <Moon size={17} strokeWidth={1.8} aria-hidden="true" />}
+          </button>
 
           <button
             className="menu-button"

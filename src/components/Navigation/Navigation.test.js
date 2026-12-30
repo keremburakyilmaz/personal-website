@@ -19,8 +19,8 @@ test('renders the reference header content and all site destinations', () => {
   renderNavigation('/');
 
   expect(screen.getByRole('banner')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /kerem burak yilmaz, back to top/i })).toHaveTextContent('KBY/SYS.IST');
-  expect(screen.getByText('ISTANBUL / UTC+3')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /kerem burak yilmaz, back to top/i })).toHaveTextContent('KBY');
+  expect(screen.getByText('Istanbul')).toBeInTheDocument();
 
   const navigation = screen.getByRole('navigation', { name: /primary navigation/i });
   expect(navigation.querySelectorAll('a')).toHaveLength(10);

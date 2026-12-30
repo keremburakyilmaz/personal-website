@@ -33,7 +33,7 @@ const SPECIAL_ROUTES = {
   '/be-my-valentine': 'valentine-main',
 };
 
-const HOME_SECTION_IDS = ['top', 'systems', 'orchestration', 'record', 'contact'];
+const HOME_SECTION_IDS = ['top', 'projects', 'live', 'experience', 'contact'];
 
 function OnePageHome() {
   return <RunningPortfolio />;
@@ -128,11 +128,11 @@ export default function App() {
           <Route path="/" element={<OnePageHome />} />
           <Route
             path="/projects"
-            element={<Navigate to="/#systems" replace />}
+            element={<Navigate to="/#projects" replace />}
           />
           <Route
             path="/resume"
-            element={<Navigate to="/#record" replace />}
+            element={<Navigate to="/#experience" replace />}
           />
           <Route
             path="/contact"
