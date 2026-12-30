@@ -167,7 +167,6 @@
 .hm-system__pid,
 .hm-system__state,
 .hm-detail__statements li > span,
-.hm-detail__facts dt,
 .hm-live__strip,
 .rp-machine-note__label,
 .hm-freshness > div:first-child,
@@ -741,33 +740,31 @@
 
 .is-open > .hm-system .hm-system__toggle { transform: rotate(180deg); }
 .hm-detail { padding: 0.35rem 1.4rem 1.6rem; }
-.hm-detail__head { margin-bottom: 1.4rem; display: flex; }
-.hm-detail__main { margin-bottom: 1.75rem; }
 
-.hm-detail__head .hm-btn {
+/* Under the highlights: the live page as a button, then the other links. */
+.hm-detail__actions {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hm-detail__actions .hm-btn {
   flex: none;
   min-height: 2.9rem;
   padding: 0 1.25rem;
   font-size: 0.92rem;
 }
 
-/* Room to spare: highlights on the left, under the title; the rest beside them. */
+/* Room to spare: the details line up under the title, and the links under the highlights' text. */
 @media (min-width: 961px) {
-  .hm-detail {
-    padding-left: 4.3rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'main head' 'main side';
-    column-gap: clamp(2rem, 5vw, 4.5rem);
-  }
-
-  .hm-detail__head { grid-area: head; }
-  .hm-detail__main { grid-area: main; margin-bottom: 0; }
-  .hm-detail__side { grid-area: side; }
+  .hm-detail { padding-left: 4.3rem; }
+  .hm-detail__actions { padding-left: 2.5rem; }
 }
 
 .hm-detail__statements {
+  max-width: 50rem;
   list-style: none;
   margin-top: 0.9rem;
   display: grid;
@@ -796,64 +793,11 @@
   font-weight: 500;
 }
 
-.hm-tags {
-  list-style: none;
-  margin-top: 0.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.hm-tags li {
-  padding: 0.42rem 0.8rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-hl);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.hm-tags i,
 .hm-capabilities li i {
   color: var(--ink-faint);
   font-size: 0.62rem;
   font-style: normal;
   font-variant-numeric: tabular-nums;
-}
-
-.hm-detail__foot {
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
-.hm-detail__facts {
-  display: flex;
-  gap: 1.75rem;
-}
-
-.hm-detail__facts dt { color: var(--ink-faint); font-size: 0.6rem; }
-
-.hm-detail__facts dd {
-  color: var(--ink);
-  font-size: 1.3rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.hm-detail__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 /* ---------- Live note ---------- */
@@ -1523,9 +1467,7 @@
     grid-row: 1 / span 2;
   }
 
-  .hm-detail__head { flex-direction: column; }
-  .hm-detail__head .hm-btn { width: 100%; }
-  .hm-detail__facts { gap: 1.1rem; }
+  .hm-detail__actions .hm-btn { width: 100%; }
 
   .hm-live__strip span:last-child { display: none; }
 

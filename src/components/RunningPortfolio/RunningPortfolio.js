@@ -685,23 +685,13 @@ function SystemRow({ project, index, open, onSelect, detailId }) {
 
 /* The detail lives inside its own open row, which already carries the title. */
 function SystemDetail({ project, detailId }) {
-  const liveLink = (project.links || []).find((link) => link.type === 'internal');
+  const links = project.links || [];
+  const liveLink = links.find((link) => link.type === 'internal');
+  /* The live page gets the button, so it is not listed a second time as a text link. */
+  const otherLinks = links.filter((link) => link !== liveLink);
 
   return (
     <article className="hm-detail" id={detailId} aria-label={project.title}>
-      {liveLink && (
-        <div className="hm-detail__head">
-          <Link
-            className="hm-btn hm-btn--solid"
-            to={liveLink.url}
-            aria-label={`Open ${processName(project.title)} live dashboard`}
-          >
-            <i aria-hidden="true" />Open live
-            <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.8} />
-          </Link>
-        </div>
-      )}
-
       <div className="hm-detail__main">
         <span className="hm-label">Highlights</span>
         <ol className="hm-detail__statements">
@@ -714,28 +704,21 @@ function SystemDetail({ project, detailId }) {
         </ol>
       </div>
 
-      <div className="hm-detail__side">
-        <span className="hm-label">Built with</span>
-        <ul className="hm-tags" aria-label={`${project.title} tools`}>
-          {project.tags.map((tag, tagIndex) => (
-            <li key={tag}><i aria-hidden="true">{pad(tagIndex + 1)}</i>{tag}</li>
-          ))}
-        </ul>
-
-        <div className="hm-detail__foot">
-          <dl className="hm-detail__facts">
-            <div><dt>Highlights</dt><dd>{pad(project.description.length)}</dd></div>
-            <div><dt>Tools</dt><dd>{pad(project.tags.length)}</dd></div>
-            <div><dt>Links</dt><dd>{pad((project.links || []).length)}</dd></div>
-          </dl>
-
-          {project.links && (
-            <div className="hm-detail__links">
-              {project.links.map((link) => <ProjectLink link={link} key={link.url} />)}
-            </div>
+      {links.length > 0 && (
+        <div className="hm-detail__actions">
+          {liveLink && (
+            <Link
+              className="hm-btn hm-btn--solid"
+              to={liveLink.url}
+              aria-label={`Open ${processName(project.title)} live dashboard`}
+            >
+              <i aria-hidden="true" />Open live
+              <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.8} />
+            </Link>
           )}
+          {otherLinks.map((link) => <ProjectLink link={link} key={link.url} />)}
         </div>
-      </div>
+      )}
     </article>
   );
 }
