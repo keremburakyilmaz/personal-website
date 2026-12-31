@@ -439,17 +439,17 @@ const withMouse = (act) => (event) => {
 /*
   The hero's sentence. It turns through the live projects (how long each has run untouched, or
   that it has stopped) and, once the away switch has tripped, opens with how long Kerem has been
-  gone. It stays out of sight until the checks have answered, each line fades in as it changes,
-  and it holds still while the pointer rests on it. The type is sized for the longest sentence,
-  so nothing moves as it turns.
+  gone. It is there from the first render; a last line still waiting for its check keeps its place
+  empty. Each line fades in as it changes, and the sentence holds still while the pointer rests on
+  it. The type is sized for the longest sentence, so nothing moves as it turns.
 */
 function UnattendedTitle({ watch }) {
-  const { lead, value, rest } = watch.headline;
+  const { lead, value, rest, pending } = watch.headline;
   const longest = (pick) => Math.max(...watch.lines.map((line) => pick(line).length));
 
   return (
     <h1
-      className={`hm-hero__title hm-claim${watch.ready ? ' is-ready' : ''}`}
+      className="hm-hero__title hm-claim"
       id="hm-title"
       style={{
         '--line-chars': Math.max(longest((line) => line.lead), longest((line) => line.rest)),
@@ -461,6 +461,7 @@ function UnattendedTitle({ watch }) {
       <span key={`lead:${lead}`}>{lead}</span>{' '}
       <strong key={`value:${value}`}>{value}</strong>
       {rest && <>{' '}<span key={`rest:${rest}`}>{rest}</span></>}
+      {pending && <span aria-hidden="true" key="rest:pending">{'\u00a0'}</span>}
     </h1>
   );
 }
@@ -474,23 +475,25 @@ const CHANGE_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 's
   the keyboard focus into it, turns the sentence to that project.
 */
 function UnattendedCard({ watch, presence }) {
-  const { standings, now, ready } = watch;
+  const { standings, now } = watch;
   const live = standings.filter((project) => !project.down && !project.checking).length;
+  /* Until every first check is in, the count would read as projects being down. */
+  const counting = !standings.some((project) => project.down) && standings.some((project) => project.checking);
   const { sign, tripped, daysLeft } = presence;
   const seen = sign ? signWords(sign) : null;
 
   return (
     <div
-      className={`hm-watch${ready ? ' is-ready' : ''}`}
+      className="hm-watch"
       onPointerEnter={withMouse(() => watch.hold())}
       onPointerLeave={watch.release}
       onBlur={watch.release}
     >
       <div className="hm-watch__top">
         <span>Running unattended</span>
-        <span className={`hm-watch__state${live < standings.length ? ' is-short' : ''}`}>
+        <span className={`hm-watch__state${!counting && live < standings.length ? ' is-short' : ''}`}>
           <i aria-hidden="true" />
-          {live} of {standings.length} live
+          {counting ? 'Checking' : `${live} of ${standings.length} live`}
         </span>
       </div>
       <table>
@@ -512,7 +515,7 @@ function UnattendedCard({ watch, presence }) {
             return (
               <tr
                 className={project.down ? 'is-down' : undefined}
-                aria-current={ready && watch.headline.key === project.key ? 'true' : undefined}
+                aria-current={watch.headline.key === project.key ? 'true' : undefined}
                 onPointerEnter={withMouse(() => watch.hold(project.key))}
                 onFocus={() => watch.hold(project.key)}
                 key={project.key}
@@ -529,7 +532,7 @@ function UnattendedCard({ watch, presence }) {
           })}
         </tbody>
       </table>
-      <div className="hm-watch__switch">
+      <div className={`hm-watch__switch${presence.ready ? ' is-ready' : ''}`}>
         <div className="hm-watch__top">
           <span>Away switch</span>
           <span className={`hm-watch__state${tripped ? ' is-short' : ''}`}>

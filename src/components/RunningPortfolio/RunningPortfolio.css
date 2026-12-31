@@ -348,6 +348,9 @@
   animation: hm-value 0.45s var(--hm-ease) both;
 }
 
+/* Its lines fade in themselves, so on arrival the heading only rises: two fades would show it late. */
+.hm-hero__copy > .hm-claim { animation-name: hm-rise-only; }
+
 .hm-claim > span {
   display: block;
   font-size: clamp(1.55rem, 3.6vw, 3.2rem);
@@ -369,12 +372,6 @@
 /* On a phone the first line always runs to two, so it keeps room for two as the sentence turns. */
 @container (max-width: 27rem) {
   .hm-claim > span:first-child { min-height: 2.2em; }
-}
-
-/* Until the checks have answered the sentence keeps its place but stays out of sight. */
-.hm-claim:not(.is-ready) > * {
-  opacity: 0;
-  animation: none;
 }
 
 .hm-hero__statement {
@@ -494,11 +491,10 @@
   font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
-  transition: opacity 0.3s ease;
 }
 
-.hm-watch:not(.is-ready) table,
-.hm-watch:not(.is-ready) .hm-watch__switch p { opacity: 0; }
+/* The last sign of life is the one line that waits for its answer: an older sign would mislead. */
+.hm-watch__switch:not(.is-ready) p { opacity: 0; }
 
 .hm-watch th,
 .hm-watch td {
@@ -1590,6 +1586,10 @@
 
 @keyframes hm-rise {
   from { opacity: 0; transform: translateY(1.25rem); }
+}
+
+@keyframes hm-rise-only {
+  from { transform: translateY(1.25rem); }
 }
 
 @keyframes hm-breathe {

@@ -13,8 +13,8 @@ const OWNER = 'keremburakyilmaz';
 const SAVED_KEY = 'kby-last-changed';
 /* Code changes are rare, so each visitor asks GitHub at most a few times a day. */
 const RECHECK_AFTER_MS = 6 * 60 * 60 * 1000;
-/* How long the sentence waits for fresh answers before showing what it already knows. */
-const REVEAL_AFTER_MS = 900;
+/* How long a sentence's last line waits for its project's first check before saying it is checking. */
+const SAY_CHECKING_AFTER_MS = 900;
 /* How long each sentence stays before the hero turns to the next one. */
 const TURN_EVERY_MS = 5000;
 
@@ -62,6 +62,10 @@ async function fetchLastChange(project, signal) {
   stops the turning (and shows that project's sentence, if a key is given) until `release()`.
   Visitors who ask for reduced motion get the first sentence and no turning.
 
+  Nothing waits for the network: the sentences are there on the first render, from the copy shipped
+  with the site. Only a sentence's last line (when the project last ran) needs a live answer, and
+  it is marked `pending`, with no words, until that answer arrives or has taken too long.
+
   The last code changes start from the copy shipped with the site and are confirmed with GitHub.
   If GitHub cannot be reached, the shipped copy stands, so a very recent change may be missed.
 */
@@ -73,7 +77,6 @@ export default function useUnattended(telemetry, away = null) {
   const savedIsFresh = Boolean(saved) && Date.now() - saved.checkedAt < RECHECK_AFTER_MS;
 
   const [changed, setChanged] = useState(() => ({ ...knownChanges, ...saved?.changes }));
-  const [changesSettled, setChangesSettled] = useState(savedIsFresh || typeof fetch !== 'function');
   const [waited, setWaited] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -95,13 +98,12 @@ export default function useUnattended(telemetry, away = null) {
             return next;
           });
         }
-        setChangesSettled(true);
       });
     return () => controller.abort();
   }, [savedIsFresh]);
 
   useEffect(() => {
-    const reveal = window.setTimeout(() => setWaited(true), REVEAL_AFTER_MS);
+    const reveal = window.setTimeout(() => setWaited(true), SAY_CHECKING_AFTER_MS);
     const clock = window.setInterval(() => setNow(Date.now()), 30000);
     return () => {
       window.clearTimeout(reveal);
@@ -136,13 +138,13 @@ export default function useUnattended(telemetry, away = null) {
   }
 
   const standings = standingsAt(now, { changed, ran, down, checking });
-  const lines = headlinesFor(standings, away);
-  const checksSettled = PROJECTS.every(({ key }) => !checking[key]);
-  const ready = (waited || (changesSettled && checksSettled)) && away?.ready !== false;
+  const lines = headlinesFor(standings, away).map((line) => (
+    !waited && checking[line.key] ? { ...line, rest: '', pending: true } : line
+  ));
 
   const [turn, setTurn] = useState(0);
   const [held, setHeld] = useState(false);
-  const turning = ready && !held && lines.length > 1;
+  const turning = !held && lines.length > 1;
   useEffect(() => {
     if (!turning || prefersNoMotion()) return undefined;
     const timer = window.setInterval(() => setTurn((current) => current + 1), TURN_EVERY_MS);
@@ -166,6 +168,5 @@ export default function useUnattended(telemetry, away = null) {
     headline: lines[turn % lines.length],
     hold,
     release,
-    ready,
   };
 }
