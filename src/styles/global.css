@@ -188,7 +188,8 @@
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  overscroll-behavior-x: none;
+  /* The page stops at its edges: pulling past the top would show a strip of page colour above the sky. */
+  overscroll-behavior: none;
   background: var(--paper);
   scrollbar-color: var(--sage) transparent;
 }
@@ -206,7 +207,7 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   overflow-x: hidden;
-  overscroll-behavior-x: none;
+  overscroll-behavior: none;
   transition: background-color 0.4s ease, color 0.4s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
