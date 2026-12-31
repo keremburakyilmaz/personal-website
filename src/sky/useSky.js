@@ -48,8 +48,9 @@ function formatClock(hour) {
 /*
   The sky for the viewer's local time, refreshed as the clock moves.
   `cycle` previews dawn, noon, dusk and night in turn, then returns to live.
+  While `asleep` (the away switch has tripped) the sky rests at night instead of following the clock.
 */
-export default function useSky() {
+export default function useSky({ asleep = false } = {}) {
   const overrides = useRef(null);
   if (!overrides.current) overrides.current = readOverrides();
   const pinnedHour = overrides.current.hour;
@@ -63,33 +64,30 @@ export default function useSky() {
     };
   }, [pinnedPhase]);
 
-  const [hour, setHour] = useState(() => pinnedHour ?? localHour());
+  /* Where the clock rests when nothing is being previewed. */
+  const restingHour = useCallback(
+    () => pinnedHour ?? (asleep ? nightHour(sun, moon) : localHour()),
+    [pinnedHour, asleep, sun, moon],
+  );
+
+  const [hour, setHour] = useState(restingHour);
   const [preview, setPreview] = useState(0);
   const hourRef = useRef(hour);
   const frame = useRef(null);
   hourRef.current = hour;
 
   useEffect(() => {
-    if (pinnedHour !== null || preview !== 0) return undefined;
+    if (pinnedHour !== null || preview !== 0 || asleep) return undefined;
     const timer = window.setInterval(() => setHour(localHour()), 30000);
     return () => window.clearInterval(timer);
-  }, [pinnedHour, preview]);
+  }, [pinnedHour, preview, asleep]);
 
   useEffect(() => () => {
     if (frame.current !== null) window.cancelAnimationFrame(frame.current);
   }, []);
 
-  const cycle = useCallback(() => {
-    const next = (preview + 1) % PREVIEWS.length;
-    const target = {
-      live: pinnedHour ?? localHour(),
-      dawn: sun.sunrise + 0.05,
-      noon: sun.noon,
-      dusk: sun.sunset - 0.02,
-      night: nightHour(sun, moon),
-    }[PREVIEWS[next]];
-    setPreview(next);
-
+  /* Runs the clock to `target` as a short time-lapse. */
+  const travelTo = useCallback((target) => {
     if (frame.current !== null) window.cancelAnimationFrame(frame.current);
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (still || typeof window.requestAnimationFrame !== 'function') {
@@ -108,7 +106,27 @@ export default function useSky() {
       frame.current = progress < 1 ? window.requestAnimationFrame(step) : null;
     };
     frame.current = window.requestAnimationFrame(step);
-  }, [pinnedHour, preview, sun, moon]);
+  }, []);
+
+  const cycle = useCallback(() => {
+    const next = (preview + 1) % PREVIEWS.length;
+    setPreview(next);
+    travelTo({
+      live: restingHour(),
+      dawn: sun.sunrise + 0.05,
+      noon: sun.noon,
+      dusk: sun.sunset - 0.02,
+      night: nightHour(sun, moon),
+    }[PREVIEWS[next]]);
+  }, [preview, sun, moon, restingHour, travelTo]);
+
+  /* The switch tripping, or being reset, moves the sky to its new resting place. */
+  const wasAsleep = useRef(asleep);
+  useEffect(() => {
+    if (wasAsleep.current === asleep) return;
+    wasAsleep.current = asleep;
+    if (pinnedHour === null && preview === 0) travelTo(restingHour());
+  }, [asleep, pinnedHour, preview, restingHour, travelTo]);
 
   const sky = useMemo(() => skyAt(hour, sun, moon), [hour, sun, moon]);
 
@@ -121,7 +139,8 @@ export default function useSky() {
   return {
     sky,
     cycle,
-    isLive: preview === 0 && pinnedHour === null,
+    isLive: preview === 0 && pinnedHour === null && !asleep,
+    isHeld: preview === 0 && pinnedHour === null && asleep,
     clock: formatClock(sky.hour),
   };
 }

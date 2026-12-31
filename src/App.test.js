@@ -10,7 +10,7 @@ test('renders the systems portfolio', () => {
       <RunningPortfolio />
     </MemoryRouter>
   );
-  expect(screen.getByRole('heading', { name: /systems that keep running/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: /nobody has touched|not answering|has not run in|has been away for/i })).toBeInTheDocument();
   expect(screen.getAllByText('QuantFusion').length).toBeGreaterThan(0);
   expect(screen.getByText('6 live')).toBeInTheDocument();
   expect(screen.getAllByText('Market Radar').length).toBeGreaterThan(0);

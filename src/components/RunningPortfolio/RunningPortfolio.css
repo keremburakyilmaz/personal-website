@@ -161,6 +161,8 @@
 .hm-label,
 .hm-hero__kicker,
 .hm-note__top,
+.hm-watch__top,
+.hm-watch thead th,
 .hm-surfaces__head,
 .hm-surface__index,
 .hm-head__meta,
@@ -192,6 +194,7 @@
 /* Frosted glass. */
 .hm-btn,
 .hm-note,
+.hm-watch,
 .hm-pill,
 .hm-surface,
 .hm-head__number,
@@ -301,6 +304,7 @@
 .hm-hero__copy > :nth-child(4) { animation-delay: 0.12s; }
 .hm-hero__side > :nth-child(1) { animation-delay: 0.15s; }
 .hm-hero__side > :nth-child(2) { animation-delay: 0.19s; }
+.hm-hero__side > :nth-child(3) { animation-delay: 0.23s; }
 
 .hm-hero__kicker {
   display: flex;
@@ -327,6 +331,50 @@
 .hm-hero__title strong {
   display: block;
   font-weight: 600;
+}
+
+/*
+  The hero's sentence: two quiet lines around the live value. Each line is sized from the column
+  it sits in and from its own length, so the value always stays on one line and the quiet lines
+  only wrap on a phone.
+*/
+.hm-claim {
+  container-type: inline-size;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.hm-claim > * {
+  animation: hm-value 0.45s var(--hm-ease) both;
+}
+
+.hm-claim > span {
+  display: block;
+  font-size: clamp(1.55rem, 3.6vw, 3.2rem);
+  font-size: clamp(1.7rem, calc(100cqi / (max(var(--line-chars, 25), 25) * 0.455)), 3.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.hm-claim > strong {
+  margin: 0.05em 0 0.09em -0.03em;
+  font-size: clamp(2.7rem, 7vw, 6.4rem);
+  font-size: min(6.4rem, calc(100cqi / (max(var(--chars, 12), 12) * 0.5)));
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+/* On a phone the first line always runs to two, so it keeps room for two as the sentence turns. */
+@container (max-width: 27rem) {
+  .hm-claim > span:first-child { min-height: 2.2em; }
+}
+
+/* Until the checks have answered the sentence keeps its place but stays out of sight. */
+.hm-claim:not(.is-ready) > * {
+  opacity: 0;
+  animation: none;
 }
 
 .hm-hero__statement {
@@ -401,6 +449,156 @@
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Running unattended: each live project's last code change and last run, then the away switch. */
+.hm-watch {
+  padding: 1.3rem 1.75rem 1.1rem;
+  border-radius: 1.9rem;
+  color: var(--ink);
+}
+
+.hm-watch__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  color: var(--ink-soft);
+}
+
+.hm-watch__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hm-watch__state i {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  animation: hm-breathe 2.6s ease-in-out infinite;
+}
+
+.hm-watch__state.is-short i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  animation: none;
+}
+
+.hm-watch table {
+  width: 100%;
+  margin-top: 0.85rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  transition: opacity 0.3s ease;
+}
+
+.hm-watch:not(.is-ready) table,
+.hm-watch:not(.is-ready) .hm-watch__switch p { opacity: 0; }
+
+.hm-watch th,
+.hm-watch td {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hm-watch th:first-child { text-align: left; }
+.hm-watch td { color: var(--ink-soft); }
+
+.hm-watch thead th {
+  padding: 0 0 0.5rem;
+  border-top: 0;
+  color: var(--ink-faint);
+  font-size: 0.62rem;
+}
+
+.hm-watch tbody th { font-weight: 600; }
+
+.hm-watch a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.hm-watch td a { text-decoration-color: var(--line-strong); }
+.hm-watch a:hover { text-decoration-color: currentColor; }
+
+/* The project in the hero's sentence right now. */
+.hm-watch tbody th {
+  position: relative;
+}
+
+.hm-watch tbody th::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -0.95rem;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.4);
+  transition: opacity 0.3s ease, transform 0.3s var(--hm-ease);
+}
+
+.hm-watch tbody td { transition: color 0.3s ease; }
+
+.hm-watch tbody tr[aria-current] th::before {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.hm-watch tbody tr[aria-current] td { color: var(--ink); }
+
+.hm-watch .is-down th,
+.hm-watch .is-down td { color: var(--ink-faint); }
+.hm-watch .is-down td:last-child { color: var(--ink); font-weight: 600; }
+
+/* The away switch: a segment for each quiet day still allowed, and the sign of life that last reset it. */
+.hm-watch__switch {
+  margin-top: 0.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.hm-watch__meter {
+  margin: 0.8rem 0 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.hm-watch__meter i {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.78;
+}
+
+.hm-watch__meter i.is-spent { opacity: 0.18; }
+
+.hm-watch__switch p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  transition: opacity 0.3s ease;
+}
+
+.hm-watch__switch p a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: var(--line-strong);
 }
 
 .hm-pill {
@@ -1398,6 +1596,10 @@
   50% { opacity: 0.35; }
 }
 
+@keyframes hm-value {
+  from { opacity: 0; transform: translateY(0.1em); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hm *,
   .hm *::before,
@@ -1430,7 +1632,6 @@
 
   .hm-hero__kicker { display: grid; }
   .hm-hero__kicker span + span::before { content: none; }
-  .hm-hero__title { font-size: clamp(3rem, 15.5vw, 4.6rem); }
 
   .hm-hero__actions .hm-btn {
     flex: 1 1 auto;

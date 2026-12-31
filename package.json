@@ -23,6 +23,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "node scripts/write-heartbeat.js",
     "build": "react-scripts build",
     "postbuild": "node scripts/create-static-route-fallbacks.js",
     "test": "react-scripts test",

@@ -17,6 +17,10 @@ import {
 } from 'lucide-react';
 import resumePdf from '../../assets/resume.pdf';
 import { education, experience, projects, skills } from '../../data/constants';
+import { SWITCH_DAYS, signWords, whenWords } from '../../presence/presenceModel';
+import usePresence from '../../presence/usePresence';
+import { shortAgo, spanWords } from '../../unattended/unattendedModel';
+import useUnattended from '../../unattended/useUnattended';
 import Landscape from '../../sky/Landscape';
 import useSky from '../../sky/useSky';
 import { glideToElement } from '../../utils/glideTo';
@@ -427,11 +431,145 @@ function useAccordion(initial = 0) {
   return { openIndex, toggle, listRef };
 }
 
-function HeroNote({ telemetry }) {
+/* Only a mouse can rest on something: a tap would hold the hero's sentence still for good. */
+const withMouse = (act) => (event) => {
+  if (event.pointerType === 'mouse') act();
+};
+
+/*
+  The hero's sentence. It turns through the live projects (how long each has run untouched, or
+  that it has stopped) and, once the away switch has tripped, opens with how long Kerem has been
+  gone. It stays out of sight until the checks have answered, each line fades in as it changes,
+  and it holds still while the pointer rests on it. The type is sized for the longest sentence,
+  so nothing moves as it turns.
+*/
+function UnattendedTitle({ watch }) {
+  const { lead, value, rest } = watch.headline;
+  const longest = (pick) => Math.max(...watch.lines.map((line) => pick(line).length));
+
+  return (
+    <h1
+      className={`hm-hero__title hm-claim${watch.ready ? ' is-ready' : ''}`}
+      id="hm-title"
+      style={{
+        '--line-chars': Math.max(longest((line) => line.lead), longest((line) => line.rest)),
+        '--chars': longest((line) => line.value),
+      }}
+      onPointerEnter={withMouse(() => watch.hold())}
+      onPointerLeave={watch.release}
+    >
+      <span key={`lead:${lead}`}>{lead}</span>{' '}
+      <strong key={`value:${value}`}>{value}</strong>
+      {rest && <>{' '}<span key={`rest:${rest}`}>{rest}</span></>}
+    </h1>
+  );
+}
+
+const CHANGE_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/*
+  Every live project's two clocks (when its code last changed, when it last ran), and under them
+  the away switch: a segment for each quiet day it still allows, and the sign of life that last
+  reset it. The row of the project in the hero's sentence is marked; resting on a row, or moving
+  the keyboard focus into it, turns the sentence to that project.
+*/
+function UnattendedCard({ watch, presence }) {
+  const { standings, now, ready } = watch;
+  const live = standings.filter((project) => !project.down && !project.checking).length;
+  const { sign, tripped, daysLeft } = presence;
+  const seen = sign ? signWords(sign) : null;
+
+  return (
+    <div
+      className={`hm-watch${ready ? ' is-ready' : ''}`}
+      onPointerEnter={withMouse(() => watch.hold())}
+      onPointerLeave={watch.release}
+      onBlur={watch.release}
+    >
+      <div className="hm-watch__top">
+        <span>Running unattended</span>
+        <span className={`hm-watch__state${live < standings.length ? ' is-short' : ''}`}>
+          <i aria-hidden="true" />
+          {live} of {standings.length} live
+        </span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Project</th>
+            <th scope="col">Code untouched</th>
+            <th scope="col">Last ran</th>
+          </tr>
+        </thead>
+        <tbody>
+          {standings.map((project) => {
+            const untouched = project.untouched === null ? 'unknown' : spanWords(project.untouched);
+            let lastRan = project.sinceRun === null ? 'unknown' : shortAgo(project.sinceRun);
+            if (project.checking) lastRan = 'checking';
+            if (project.down === 'unreachable') lastRan = 'no answer';
+            if (project.down === 'stale' && project.sinceRun !== null) lastRan = `stopped ${shortAgo(project.sinceRun)}`;
+
+            return (
+              <tr
+                className={project.down ? 'is-down' : undefined}
+                aria-current={ready && watch.headline.key === project.key ? 'true' : undefined}
+                onPointerEnter={withMouse(() => watch.hold(project.key))}
+                onFocus={() => watch.hold(project.key)}
+                key={project.key}
+              >
+                <th scope="row"><Link to={project.to}>{project.name}</Link></th>
+                <td>
+                  {project.changedUrl
+                    ? <a href={project.changedUrl} target="_blank" rel="noreferrer" title={`Last code change: ${CHANGE_DATE.format(now - project.untouched)}`}>{untouched}</a>
+                    : untouched}
+                </td>
+                <td>{lastRan}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="hm-watch__switch">
+        <div className="hm-watch__top">
+          <span>Away switch</span>
+          <span className={`hm-watch__state${tripped ? ' is-short' : ''}`}>
+            <i aria-hidden="true" />
+            {tripped ? `Tripped after ${SWITCH_DAYS} quiet days` : `Trips after ${SWITCH_DAYS} quiet days`}
+          </span>
+        </div>
+        <div
+          className="hm-watch__meter"
+          style={{ '--days': SWITCH_DAYS }}
+          role="img"
+          aria-label={tripped ? 'No days left: the switch has tripped' : `${daysLeft} of ${SWITCH_DAYS} days left`}
+        >
+          {Array.from({ length: SWITCH_DAYS }, (_, day) => (
+            <i className={day < SWITCH_DAYS - daysLeft ? 'is-spent' : undefined} key={day} />
+          ))}
+        </div>
+        <p>
+          {seen ? (
+            <>
+              Kerem was last seen{' '}
+              {sign.kind === 'listen' && <Link to="/spotify-brain">{seen}</Link>}
+              {sign.kind !== 'listen' && sign.url && <a href={sign.url} target="_blank" rel="noreferrer">{seen}</a>}
+              {sign.kind !== 'listen' && !sign.url && seen}
+              , {whenWords(sign.time, now)}.
+            </>
+          ) : 'No sign of life has reached this page yet.'}
+          {tripped && ' The sky stays dark until the next sign.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function HeroNote({ telemetry, down }) {
   const { quantfusion, spotify, marketRadar } = telemetry;
-  const regime = quantfusion.regime?.regime;
-  const mood = spotify.data?.next_prediction?.mood_label;
-  const market = marketRadar.snapshot?.macroConditions?.label;
+  /* A source that is down has no current output, whatever it last said. */
+  const regime = !down.quantfusion && quantfusion.regime?.regime;
+  const mood = !down.spotify && spotify.data?.next_prediction?.mood_label;
+  const market = !down.marketRadar && marketRadar.snapshot?.macroConditions?.label;
   const waiting = (source) => (source.status === 'checking' ? 'checking' : null);
   const available = Number(Boolean(regime)) + Number(Boolean(mood)) + Number(Boolean(market));
 
@@ -457,9 +595,12 @@ function HeroNote({ telemetry }) {
   );
 }
 
-function SkyChip({ sky, clock, isLive, onCycle }) {
+function SkyChip({ sky, clock, isLive, isHeld, onCycle }) {
   const Icon = sky.tone === 'dark' ? Moon : Sun;
   const moonName = sky.moon.name.toLowerCase();
+  const follows = isHeld
+    ? 'The away switch has tripped, so the sky is held at night.'
+    : 'The sky follows your local time.';
 
   return (
     <button
@@ -467,13 +608,13 @@ function SkyChip({ sky, clock, isLive, onCycle }) {
       type="button"
       onClick={onCycle}
       title="Preview dawn, noon, dusk and night"
-      aria-label={`The sky follows your local time. Showing ${sky.label.toLowerCase()}, ${clock}, ${moonName}. Press to preview another time of day.`}
+      aria-label={`${follows} Showing ${sky.label.toLowerCase()}, ${clock}, ${moonName}. Press to preview another time of day.`}
     >
       <span className="hm-sky__name">
         <Icon size={16} aria-hidden="true" />
         <span>
-          {isLive ? 'Your sky' : 'Preview'}
-          <small>{clock} · {moonName}</small>
+          {isHeld ? 'Held at night' : isLive ? 'Your sky' : 'Preview'}
+          <small>{isHeld ? moonName : `${clock} · ${moonName}`}</small>
         </span>
       </span>
       <strong>{sky.label}</strong>
@@ -926,7 +1067,9 @@ function glideToSection(event) {
 
 export default function RunningPortfolio() {
   const telemetry = useLiveSurfaceTelemetry();
-  const { sky, cycle, isLive, clock } = useSky();
+  const presence = usePresence(telemetry.spotify);
+  const watch = useUnattended(telemetry, presence);
+  const { sky, cycle, isLive, isHeld, clock } = useSky({ asleep: presence.tripped });
 
   return (
     <div className="hm" id="top" style={sky.vars} data-sky-tone={sky.tone} onClick={glideToSection}>
@@ -947,9 +1090,7 @@ export default function RunningPortfolio() {
                 <span>AI + Systems Engineering</span>
                 <span>Istanbul</span>
               </p>
-              <h1 className="hm-hero__title" id="hm-title">
-                Systems that <strong>keep running.</strong>
-              </h1>
+              <UnattendedTitle watch={watch} />
               <p className="hm-hero__statement">
                 I build systems that keep running after I close the laptop.
                 Production AI, ML pipelines, financial intelligence backends, and
@@ -962,8 +1103,9 @@ export default function RunningPortfolio() {
             </div>
 
             <div className="hm-hero__side">
-              <HeroNote telemetry={telemetry} />
-              <SkyChip sky={sky} clock={clock} isLive={isLive} onCycle={cycle} />
+              <UnattendedCard watch={watch} presence={presence} />
+              <HeroNote telemetry={telemetry} down={watch.down} />
+              <SkyChip sky={sky} clock={clock} isLive={isLive} isHeld={isHeld} onCycle={cycle} />
             </div>
           </div>
         </section>

@@ -1,0 +1,14 @@
+{
+  "quantfusion": {
+    "at": "2026-05-07T11:50:14Z",
+    "url": "https://github.com/keremburakyilmaz/QuantFusion/commit/632e532b63b8c7c8a981ca8f36d165816be72009"
+  },
+  "marketRadar": {
+    "at": "2026-08-24T09:34:54Z",
+    "url": "https://github.com/keremburakyilmaz/market-radar/commit/b4700ba117e8e25a0e8444e924ab95d1a50cccb2"
+  },
+  "spotify": {
+    "at": "2026-11-20T08:57:03Z",
+    "url": "https://github.com/keremburakyilmaz/spotify-brain/commit/a0d34b5f471af35610c0628f7d3c6fd324b01858"
+  }
+}
