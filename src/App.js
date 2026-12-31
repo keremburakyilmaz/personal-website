@@ -5,6 +5,7 @@ import Navigation from './components/Navigation/Navigation';
 import NotFound from './components/NotFound/NotFound';
 import RunningPortfolio from './components/RunningPortfolio/RunningPortfolio';
 import PageMetadata from './components/PageMetadata/PageMetadata';
+import { settleSmoothScroll, startSmoothScroll, stopSmoothScroll } from './utils/smoothScroll';
 
 const loadSpotifyBrain = () => import('./components/SpotifyBrain/SpotifyBrain');
 const loadMarketRadar = () => import('./components/MarketRadar/MarketRadar');
@@ -34,6 +35,9 @@ const SPECIAL_ROUTES = {
 
 const HOME_SECTION_IDS = ['top', 'projects', 'live', 'experience', 'contact'];
 
+/* Full-screen pieces that handle the wheel themselves: the page's eased scrolling stays out of them. */
+const PLAIN_SCROLL_ROUTES = ['/palimpsest', '/system'];
+
 /* Memoised: the nav's scroll state changes above it, and the whole home page should not re-render for that. */
 const OnePageHome = memo(function OnePageHome() {
   return <RunningPortfolio />;
@@ -51,7 +55,15 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('/');
   const location = useLocation();
 
+  const plainScroll = PLAIN_SCROLL_ROUTES.includes(location.pathname);
   useEffect(() => {
+    if (plainScroll) return undefined;
+    startSmoothScroll();
+    return stopSmoothScroll;
+  }, [plainScroll]);
+
+  useEffect(() => {
+    settleSmoothScroll();
     if (location.pathname !== '/') {
       setActiveSection(location.pathname);
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

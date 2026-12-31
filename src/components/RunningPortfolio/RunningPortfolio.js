@@ -24,6 +24,7 @@ import useUnattended from '../../unattended/useUnattended';
 import Landscape from '../../sky/Landscape';
 import useSky from '../../sky/useSky';
 import { glideToElement } from '../../utils/glideTo';
+import { settleSmoothScroll } from '../../utils/smoothScroll';
 import { fetchLatestSnapshot } from '../MarketRadar/marketRadarData';
 import { MinorOmenInterlude, SomewhereInterlude } from './LabInterludes';
 import './RunningPortfolio.css';
@@ -360,6 +361,7 @@ function tintStyle(index) {
 function followRow(head, opening, closing) {
   if (!head || !head.offsetHeight || typeof window.requestAnimationFrame !== 'function') return;
 
+  settleSmoothScroll();
   const root = document.documentElement;
   const top = head.getBoundingClientRect().top;
   const full = opening ? opening.scrollHeight : 0;

@@ -3,9 +3,12 @@
   further it has to go, so a jump from the top of the page to the bottom felt slow. Scrolling by
   hand at any moment takes over.
 */
+import { settleSmoothScroll } from './smoothScroll';
+
 let frame = null;
 
 export default function glideTo(top) {
+  settleSmoothScroll();
   const root = document.documentElement;
   const from = window.scrollY;
   const limit = Math.max(0, root.scrollHeight - window.innerHeight);

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Moon, Sun } from 'lucide-react';
 import useTheme from '../../theme/useTheme';
 import { glideToElement } from '../../utils/glideTo';
+import { pauseSmoothScroll } from '../../utils/smoothScroll';
 import './Navigation.css';
 
 const primaryLinks = [
@@ -118,8 +119,10 @@ export default function Navigation({ activeSection, menuOpen, setMenuOpen, isScr
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
+    pauseSmoothScroll(menuOpen);
     return () => {
       document.body.style.overflow = '';
+      pauseSmoothScroll(false);
     };
   }, [menuOpen]);
 
